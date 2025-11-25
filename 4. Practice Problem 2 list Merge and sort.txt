@@ -1,0 +1,127 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* prev;
+    Node* next;
+    Node(int val) : data(val), prev(NULL), next(NULL) {}
+};
+
+// Insert node at end of DLL
+void insertEnd(Node*& head, int data) {
+    Node* newNode = new Node(data);
+    if (!head) {
+        head = newNode;
+        return;
+    }
+    Node* temp = head;
+    while (temp->next) temp = temp->next;
+    temp->next = newNode;
+    newNode->prev = temp;
+}
+
+// Merge two DLLs at alternate positions
+Node* mergeAlternate(Node* head1, Node* head2) {
+    if (!head1) return head2;
+    if (!head2) return head1;
+
+    Node* first = head1;
+    Node* second = head2;
+    Node* next1;
+    Node* next2;
+
+    while (first && second) {
+        next1 = first->next;
+        next2 = second->next;
+
+        first->next = second;
+        second->prev = first;
+
+        if (next1) {
+            second->next = next1;
+            next1->prev = second;
+        }
+
+        first = next1;
+        second = next2;
+    }
+
+    return head1;
+}
+
+// Sort DLL using insertion sort
+Node* sortDLL(Node* head) {
+    if (!head) return head;
+
+    Node* current = head->next;
+    while (current) {
+        Node* key = current;
+        Node* prev = current->prev;
+
+        while (prev && prev->data > key->data) {
+            // Swap values
+            int temp = prev->data;
+            prev->data = key->data;
+            key->data = temp;
+            key = prev;
+            prev = prev->prev;
+        }
+        current = current->next;
+    }
+    return head;
+}
+
+// Print DLL
+void printList(Node* head) {
+    Node* temp = head;
+    while (temp) {
+        cout << temp->data;
+        if (temp->next) cout << " <-> ";
+        temp = temp->next;
+    }
+    cout << endl;
+}
+
+int main() {
+    Node* head1 = NULL;
+    Node* head2 = NULL;
+
+    int n1, n2, val;
+
+    // Input for first list
+    cout << "Enter number of nodes in List 1: ";
+    cin >> n1;
+    cout << "Enter elements of List 1:\n";
+    for (int i = 0; i < n1; i++) {
+        cin >> val;
+        insertEnd(head1, val);
+    }
+
+    // Input for second list
+    cout << "Enter number of nodes in List 2: ";
+    cin >> n2;
+    cout << "Enter elements of List 2:\n";
+    for (int i = 0; i < n2; i++) {
+        cin >> val;
+        insertEnd(head2, val);
+    }
+
+    cout << "\nList 1: ";
+    printList(head1);
+
+    cout << "List 2: ";
+    printList(head2);
+
+    // Merge alternate
+    Node* merged = mergeAlternate(head1, head2);
+    cout << "Merged (Alternate): ";
+    printList(merged);
+
+    // Sort
+    Node* sorted = sortDLL(merged);
+    cout << "Final Sorted List: ";
+    printList(sorted);
+
+    return 0;
+}

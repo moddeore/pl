@@ -1,0 +1,82 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+void insertEnd(Node*& head, int value) {
+    Node* newNode = new Node{value, nullptr};
+    if (!head) {
+        head = newNode;
+        return;
+    }
+    Node* temp = head;
+    while (temp->next)
+        temp = temp->next;
+    temp->next = newNode;
+}
+
+void printList(Node* head) {
+    while (head) {
+        cout << head->data << " ";
+        head = head->next;
+    }
+    cout << endl;
+}
+
+Node* findCommon(Node* head1, Node* head2) {
+    Node* result = nullptr;
+
+    Node* t1 = head1;
+    Node* t2;
+
+    while (t1) {
+        t2 = head2;
+        while (t2) {
+            if (t1->data == t2->data) {
+                insertEnd(result, t1->data);
+                break;
+            }
+            t2 = t2->next;
+        }
+        t1 = t1->next;
+    }
+    return result;
+}
+
+int main() {
+    Node* A = nullptr;
+    Node* B = nullptr;
+    int n1, n2, x;
+
+    cout << "Enter number of elements in List A: ";
+    cin >> n1;
+    cout << "Enter elements for List A:\n";
+    for (int i = 0; i < n1; i++) {
+        cin >> x;
+        insertEnd(A, x);
+    }
+
+    cout << "Enter number of elements in List B: ";
+    cin >> n2;
+    cout << "Enter elements for List B:\n";
+    for (int i = 0; i < n2; i++) {
+        cin >> x;
+        insertEnd(B, x);
+    }
+
+    cout << "List A: ";
+    printList(A);
+
+    cout << "List B: ";
+    printList(B);
+
+    Node* commonList = findCommon(A, B);
+
+    cout << "Common Elements List: ";
+    printList(commonList);
+
+    return 0;
+}

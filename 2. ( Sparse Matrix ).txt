@@ -1,0 +1,198 @@
+#include <iostream>
+using namespace std;  
+
+class Triplet {
+public:
+    int row; 
+    int col;
+    int value;
+
+    Triplet() {}
+    Triplet(int r, int c, int v) {
+        row = r; 
+        col = c;
+        value = v;
+    }
+};
+
+int convertToTriplet(int rows, int cols, int matrix[10][10], Triplet trip[]) {
+    int nonZeroCount = 0;  
+
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (matrix[i][j] != 0) {
+                nonZeroCount++;
+            }
+        }
+    }
+
+    trip[0] = Triplet(rows, cols, nonZeroCount);
+
+    int k = 1;
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (matrix[i][j] != 0) {
+                trip[k++] = Triplet(i, j, matrix[i][j]);
+            }
+        }
+    }
+
+    return nonZeroCount;
+}
+
+int addSparse(Triplet A[], Triplet B[], Triplet result[]) {
+    if (A[0].row != B[0].row || A[0].col != B[0].col) {
+        cout << "Matrix dimensions do not match for addition.\n";
+        return 0;
+    }
+
+    result[0].row = A[0].row;
+    result[0].col = A[0].col;
+
+    int i = 1, j = 1, k = 1;
+
+    while (i <= A[0].value && j <= B[0].value) {
+        if (A[i].row < B[j].row || (A[i].row == B[j].row && A[i].col < B[j].col)) {
+            result[k++] = A[i++];
+        }
+        else if (B[j].row < A[i].row || (B[j].row == A[i].row && B[j].col < A[i].col)) {
+            result[k++] = B[j++];
+        }
+        else {
+            int addition = A[i].value + B[j].value;
+            if (addition != 0) {
+                result[k] = Triplet(A[i].row, A[i].col, addition);
+                k++;
+            }
+            i++;
+            j++;
+        }
+    }
+
+    while (i <= A[0].value) {
+        result[k++] = A[i++];
+    }
+    while (j <= B[0].value) {
+        result[k++] = B[j++];
+    }
+
+    result[0].value = k - 1;
+    return k - 1;
+}
+
+int ValueofMult(Triplet M[], int size, int r, int c) {
+    for (int i = 1; i <= size; i++) {
+        if (M[i].row == r && M[i].col == c)
+            return M[i].value;
+    }
+    return 0;
+}
+
+int multiplySparse(Triplet A[], Triplet B[], Triplet result[]) {
+    if (A[0].col != B[0].row) {
+        cout << "Matrix dimensions do not match for multiplication.\n";
+        return 0;
+    }
+
+    result[0].row = A[0].row;
+    result[0].col = B[0].col;
+
+    int k = 1;
+
+    for (int i = 0; i < A[0].row; i++) {
+        for (int j = 0; j < B[0].col; j++) {
+            int sum = 0;
+            for (int x = 0; x < A[0].col; x++) {
+                int valA = ValueofMult(A, A[0].value, i, x);
+                int valB = ValueofMult(B, B[0].value, x, j);
+                sum += valA * valB;
+            }
+            if (sum != 0) {
+                result[k] = Triplet(i, j, sum);
+                k++;
+            }
+        }
+    }
+
+    result[0].value = k - 1;
+    return k - 1;
+}
+
+int transposeSparse(Triplet M[], Triplet T[]) {
+    int rows = M[0].row;
+    int cols = M[0].col;
+    int numNonZero = M[0].value;
+
+    T[0].row = cols;
+    T[0].col = rows;
+    T[0].value = numNonZero;
+
+    int k = 1;
+    for (int c = 0; c < cols; c++) {
+        for (int i = 1; i <= numNonZero; i++) {
+            if (M[i].col == c) {
+                T[k] = Triplet(M[i].col, M[i].row, M[i].value);
+                k++;
+            }
+        }
+    }
+
+    return numNonZero;
+}
+
+void printSparse(Triplet M[]) {
+    cout << M[0].row << " " << M[0].col << " " << M[0].value << "\n";
+    cout << "Row  Col  Value\n";
+    for (int i = 1; i <= M[0].value; i++) {
+        cout << M[i].row << "    " << M[i].col << "     " << M[i].value << "\n";
+    }
+}
+
+int main() {
+    Triplet A[100], B[100], addRes[200], multRes[500], transRes[200];
+
+    int rowsA, colsA, rowsB, colsB;
+    int matrixA[10][10], matrixB[10][10];
+
+    cout << "Enter rows and columns for Matrix A: ";
+    cin >> rowsA >> colsA;
+    cout << "Enter elements of Matrix A:\n";
+    for (int i = 0; i < rowsA; i++) {
+        for (int j = 0; j < colsA; j++) {
+            cin >> matrixA[i][j];
+        }
+    }
+
+    cout << "Enter rows and columns for Matrix B: ";
+    cin >> rowsB >> colsB;
+    cout << "Enter elements of Matrix B:\n";
+    for (int i = 0; i < rowsB; i++) {
+        for (int j = 0; j < colsB; j++) {
+            cin >> matrixB[i][j];
+        }
+    }
+
+    convertToTriplet(rowsA, colsA, matrixA, A);
+    convertToTriplet(rowsB, colsB, matrixB, B);
+
+    cout << "\n=== Triplet Form of Matrix A ===\n";
+    printSparse(A);
+
+    cout << "\n=== Triplet Form of Matrix B ===\n";
+    printSparse(B);
+
+    cout << "\n=== Addition Result (Triplet Form) ===\n";
+    int addSize = addSparse(A, B, addRes);
+    if (addSize > 0) printSparse(addRes);
+
+    cout << "\n=== Multiplication Result (Triplet Form) ===\n";
+    int multSize = multiplySparse(A, B, multRes);
+    if (multSize > 0) printSparse(multRes);
+
+    cout << "\n=== Transpose of Addition Result (Triplet Form) ===\n";
+    int transSize = transposeSparse(addRes, transRes);
+    if (transSize > 0) printSparse(transRes);
+
+    return 0;
+}

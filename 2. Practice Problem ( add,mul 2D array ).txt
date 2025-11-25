@@ -1,0 +1,59 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int r1, c1, r2, c2;
+    
+    cout << "Enter rows and columns of first matrix: ";
+    cin >> r1 >> c1;
+    cout << "Enter rows and columns of second matrix: ";
+    cin >> r2 >> c2;
+
+    int A[50][50], B[50][50], sum[50][50], product[50][50];
+
+    cout << "Enter elements of first matrix:" << endl;
+    for (int i = 0; i < r1; i++) {
+        for (int j = 0; j < c1; j++) {
+            cin >> A[i][j];
+        }
+    }
+
+    cout << "Enter elements of second matrix:" << endl;
+    for (int i = 0; i < r2; i++) {
+        for (int j = 0; j < c2; j++) {
+            cin >> B[i][j];
+        }
+    }
+
+    if (r1 == r2 && c1 == c2) {
+        cout << "\nAddition of matrices:" << endl;
+        for (int i = 0; i < r1; i++) {
+            for (int j = 0; j < c1; j++) {
+                sum[i][j] = A[i][j] + B[i][j];
+                cout << sum[i][j] << " ";
+            }
+            cout << endl;
+        }
+    } else {
+        cout << "\nAddition not possible (different dimensions)." << endl;
+    }
+
+    if (c1 == r2) {
+        cout << "\nMultiplication of matrices:" << endl;
+        for (int i = 0; i < r1; i++) {
+            for (int j = 0; j < c2; j++) {
+                product[i][j] = 0;
+                for (int k = 0; k < c1; k++) {
+                    product[i][j] += A[i][k] * B[k][j];
+                }
+                cout << product[i][j] << " ";
+            }
+            cout << endl;
+        }
+    } else {
+        cout << "\nMultiplication not possible (columns of first != rows of second)." << endl;
+    }
+
+    return 0;
+}
+

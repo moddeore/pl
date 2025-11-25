@@ -1,0 +1,192 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+const int MAX = 100;
+
+class Aadhaar {
+private:
+    char name[50];
+    char gender[10];
+    char dob[15];
+    char email_id[50];
+    char address[100];
+    long long mobile;     
+    long long aadhaarNo;  
+public:
+    
+    void setDetails() {
+        cin.ignore();  
+        cout << "Enter Full Name: ";
+        cin.getline(name, 50);
+        cout << "Enter Gender: ";
+        cin.getline(gender, 10);
+        cout << "Enter Date of Birth (DD-MM-YYYY): ";
+        cin.getline(dob, 15);
+        cout << "Enter Mobile Number: ";
+        cin >> mobile;
+        cin.ignore(); // flush leftover newline
+        cout << "Enter Email ID: ";
+        cin.getline(email_id, 50);
+        cout << "Enter Address: ";
+        cin.getline(address, 100);
+        cout << "Enter Aadhaar Number (12 digits): ";
+        cin >> aadhaarNo;
+        cin.ignore();
+    }
+
+    
+    void updateDetails() {
+        cout << "Enter new details:\n";
+        cout << "Full Name: ";
+        cin.getline(name, 50);
+        cout << "Gender: ";
+        cin.getline(gender, 10);
+        cout << "DOB (DD-MM-YYYY): ";
+        cin.getline(dob, 15);
+        cout << "Mobile Number: ";
+        cin >> mobile;
+        cin.ignore();
+        cout << "Email ID: ";
+        cin.getline(email_id, 50);
+        cout << "Address: ";
+        cin.getline(address, 100);
+    }
+
+    
+    void display() const {
+        cout << "Name      : " << name << endl;
+        cout << "Gender    : " << gender << endl;
+        cout << "DOB       : " << dob << endl;
+        cout << "Mobile    : " << mobile << endl;
+        cout << "Email ID  : " << email_id << endl;
+        cout << "Address   : " << address << endl;
+        cout << "Aadhaar # : " << aadhaarNo << endl;
+    }
+
+    
+    long long getAadhaarNo() const {
+        return aadhaarNo;
+    }
+};
+
+
+Aadhaar records[MAX];
+int countRec = 0;
+
+
+void addRecord() {
+    if (countRec >= MAX) {
+        cout << "Maximum record limit reached.\n";
+        return;
+    }
+    records[countRec].setDetails();
+    countRec++;
+    cout << "Record added successfully.\n";
+}
+
+
+void displayRecords() {
+    if (countRec == 0) {
+        cout << "\nNo records to display.\n";
+        return;
+    }
+
+    cout << "\n=== Aadhaar Records ===\n";
+    for (int i = 0; i < countRec; i++) {
+        cout << "\n--- Record " << i + 1 << " ---\n";
+        records[i].display();
+    }
+}
+
+
+void insertRecord() {
+    if (countRec >= MAX) {
+        cout << "Record limit reached.\n";
+        return;
+    }
+
+    int pos;
+    cout << "Enter position (1 to " << countRec + 1 << ") to insert new record: ";
+    cin >> pos;
+
+    if (pos < 1 || pos > countRec + 1) {
+        cout << "Invalid position.\n";
+        return;
+    }
+
+    for (int i = countRec; i >= pos; i--) {
+        records[i] = records[i - 1];
+    }
+
+    cout << "\nEnter details for new record:\n";
+    records[pos - 1].setDetails();
+    countRec++;
+    cout << "Record inserted successfully.\n";
+}
+
+
+void updateRecord() {
+    long long aadhaar;
+    cout << "Enter Aadhaar number to update: ";
+    cin >> aadhaar;
+    cin.ignore();
+
+    for (int i = 0; i < countRec; i++) {
+        if (records[i].getAadhaarNo() == aadhaar) {
+            records[i].updateDetails();
+            cout << "Record updated successfully.\n";
+            return;
+        }
+    }
+    cout << "Aadhaar number not found.\n";
+}
+
+
+void deleteRecord() {
+    long long aadhaar;
+    cout << "Enter Aadhaar number to delete: ";
+    cin >> aadhaar;
+    cin.ignore();
+
+    for (int i = 0; i < countRec; i++) {
+        if (records[i].getAadhaarNo() == aadhaar) {
+            for (int j = i; j < countRec - 1; j++) {
+                records[j] = records[j + 1];
+            }
+            countRec--;
+            cout << "Record deleted successfully.\n";
+            return;
+        }
+    }
+    cout << "Aadhaar number not found.\n";
+}
+
+
+int main() {
+    int choice;
+    do {
+        cout << "\n======= Aadhaar Card Management System =======\n";
+        cout << "1. Add New Record\n";
+        cout << "2. Display All Records\n";
+        cout << "3. Insert Record at Position\n";
+        cout << "4. Update Record by Aadhaar Number\n";
+        cout << "5. Delete Record by Aadhaar Number\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: addRecord(); break;
+            case 2: displayRecords(); break;
+            case 3: insertRecord(); break;
+            case 4: updateRecord(); break;
+            case 5: deleteRecord(); break;
+            case 0: cout << "Exiting program...\n"; break;
+            default: cout << "Invalid choice. Try again.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}
+

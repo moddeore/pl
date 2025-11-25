@@ -1,0 +1,183 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Node {
+    int seatNo;
+    string passengerName;
+    Node* next;
+    Node(int seat, string name) : seatNo(seat), passengerName(name), next(NULL) {}
+};
+
+class RailwayReservation {
+private:
+    Node* last; // points to the last node in circular linked list
+    int totalSeats;
+    int bookedSeats;
+
+public:
+    RailwayReservation(int seats) {
+        last = NULL;
+        totalSeats = seats;
+        bookedSeats = 0;
+    }
+
+    // Book a seat at next available position
+    void bookSeat(string name) {
+        if (bookedSeats == totalSeats) {
+            cout << "All seats are booked. No reservation possible.\n";
+            return;
+        }
+        int seatNo = bookedSeats + 1;
+        insertAtPosition(seatNo, name);
+    }
+
+    // Insert at a specific position (seat number)
+    void insertAtPosition(int seatNo, string name) {
+        if (seatNo < 1 || seatNo > totalSeats) {
+            cout << "Invalid seat number.\n";
+            return;
+        }
+
+        if (isSeatBooked(seatNo)) {
+            cout << "Seat " << seatNo << " is already booked.\n";
+            return;
+        }
+
+        Node* newNode = new Node(seatNo, name);
+
+        if (last == NULL) { 
+            last = newNode;
+            last->next = last;
+        } else {
+            Node* temp = last->next;
+            Node* prev = last;
+
+            // Traverse to correct position
+            do {
+                if (temp->seatNo > seatNo) break;
+                prev = temp;
+                temp = temp->next;
+            } while (temp != last->next);
+
+            newNode->next = temp;
+            prev->next = newNode;
+
+            if (temp == last->next && seatNo < temp->seatNo) {
+                last->next = newNode; // update head if inserted at beginning
+            }
+            if (prev == last) last = newNode; // update last if inserted at end
+        }
+
+        bookedSeats++;
+        cout << "Seat " << seatNo << " booked successfully for " << name << ".\n";
+    }
+
+    // Cancel a seat by passenger name
+    void cancelSeat(string name) {
+        if (last == NULL) {
+            cout << "No bookings to cancel.\n";
+            return;
+        }
+
+        Node* temp = last->next;
+        Node* prev = last;
+        do {
+            if (temp->passengerName == name) {
+                if (temp == last && temp->next == last) {
+                    delete temp;
+                    last = NULL;
+                } else {
+                    prev->next = temp->next;
+                    if (temp == last) last = prev;
+                    delete temp;
+                }
+                bookedSeats--;
+                cout << "Reservation cancelled for " << name << ".\n";
+                return;
+            }
+            prev = temp;
+            temp = temp->next;
+        } while (temp != last->next);
+
+        cout << "No reservation found under the name " << name << ".\n";
+    }
+
+    // Check if seat is already booked
+    bool isSeatBooked(int seatNo) {
+        if (last == NULL) return false;
+        Node* temp = last->next;
+        do {
+            if (temp->seatNo == seatNo) return true;
+            temp = temp->next;
+        } while (temp != last->next);
+        return false;
+    }
+
+    // Display reservations
+    void displayReservations() {
+        if (last == NULL) {
+            cout << "No reservations yet.\n";
+            return;
+        }
+        Node* temp = last->next;
+        cout << "\nCurrent Reservations:\n";
+        do {
+            cout << "Seat " << temp->seatNo << " -> " << temp->passengerName << endl;
+            temp = temp->next;
+        } while (temp != last->next);
+        cout << endl;
+    }
+};
+
+int main() {
+    int totalSeats;
+    cout << "Enter total number of seats in train: ";
+    cin >> totalSeats;
+
+    RailwayReservation system(totalSeats);
+
+    int choice, seatNo;
+    string name;
+
+    do {
+        cout << "\n===== Railway Reservation Menu =====\n";
+        cout << "1. Book Seat (next available)\n";
+        cout << "2. Insert Booking at Specific Seat\n";
+        cout << "3. Cancel Reservation\n";
+        cout << "4. Display Reservations\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter passenger name: ";
+                cin >> name;
+                system.bookSeat(name);
+                break;
+            case 2:
+                cout << "Enter seat number: ";
+                cin >> seatNo;
+                cout << "Enter passenger name: ";
+                cin >> name;
+                system.insertAtPosition(seatNo, name);
+                break;
+            case 3:
+                cout << "Enter passenger name to cancel: ";
+                cin >> name;
+                system.cancelSeat(name);
+                break;
+            case 4:
+                system.displayReservations();
+                break;
+            case 5:
+                cout << "Exiting system...\n";
+                break;
+            default:
+                cout << "Invalid choice. Try again.\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}

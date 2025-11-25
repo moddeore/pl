@@ -1,0 +1,74 @@
+#include <iostream>
+using namespace std;
+
+// Function to left rotate an array by k positions
+void leftRotate(int arr[], int n, int k) {
+    k = k % n;  // handle if k > n
+    int temp[100]; // assuming max array size <= 100
+
+    for (int i = 0; i < n; i++) {
+        temp[i] = arr[(i + k) % n];
+    }
+
+    // copy back to arr
+    for (int i = 0; i < n; i++) {
+        arr[i] = temp[i];
+    }
+}
+
+// Function to right rotate an array by k positions
+void rightRotate(int arr[], int n, int k) {
+    k = k % n;  
+    int temp[100]; // assuming max array size <= 100
+
+    for (int i = 0; i < n; i++) {
+        temp[(i + k) % n] = arr[i];
+    }
+
+    // copy back to arr
+    for (int i = 0; i < n; i++) {
+        arr[i] = temp[i];
+    }
+}
+
+// Function to print the array
+void printArray(int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;
+}
+
+int main() {
+    int n, k;
+    cout << "Enter size of array: ";
+    cin >> n;
+
+    int arr[100]; // static array (max 100 elements)
+    cout << "Enter array elements: ";
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+    }
+
+    cout << "Enter k (number of rotations): ";
+    cin >> k;
+
+    int leftArr[100], rightArr[100];
+    // make copies of arr
+    for (int i = 0; i < n; i++) {
+        leftArr[i] = arr[i];
+        rightArr[i] = arr[i];
+    }
+
+    leftRotate(leftArr, n, k);
+    rightRotate(rightArr, n, k);
+
+    cout << "Array after Left Rotation by " << k << ": ";
+    printArray(leftArr, n);
+
+    cout << "Array after Right Rotation by " << k << ": ";
+    printArray(rightArr, n);
+
+    return 0;
+}
+

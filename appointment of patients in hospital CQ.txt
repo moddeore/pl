@@ -1,0 +1,120 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+#define MAX 100  // maximum number of patients
+
+// Structure to store patient information
+struct Patient {
+    string name;
+    int priority; // Lower number = higher priority (e.g. 1 = Emergency)
+};
+
+// Priority Queue class
+class PriorityQueue {
+private:
+    Patient queue[MAX];
+    int size;
+
+public:
+    PriorityQueue() { size = 0; }
+
+    // Function to add a new patient
+    void enqueue(string name, int priority) {
+        if (size == MAX) {
+            cout << "Queue is full! Cannot add more patients.\n";
+            return;
+        }
+
+        Patient newPatient;
+        newPatient.name = name;
+        newPatient.priority = priority;
+
+        // Insert in order based on priority
+        int i;
+        for (i = size - 1; i >= 0 && queue[i].priority > newPatient.priority; i--) {
+            queue[i + 1] = queue[i];
+        }
+        queue[i + 1] = newPatient;
+        size++;
+
+        cout << "Patient " << name << " added successfully with priority " << priority << ".\n";
+    }
+
+    // Function to remove highest priority patient
+    void dequeue() {
+        if (size == 0) {
+            cout << "No patients in queue.\n";
+            return;
+        }
+
+        cout << "Serving patient: " << queue[0].name << " (Priority: " << queue[0].priority << ")\n";
+
+        // Shift elements up
+        for (int i = 1; i < size; i++) {
+            queue[i - 1] = queue[i];
+        }
+        size--;
+    }
+
+    // Function to display the queue
+    void display() {
+        if (size == 0) {
+            cout << "No patients waiting.\n";
+            return;
+        }
+
+        cout << "\n--- Current Patient Queue ---\n";
+        cout << "Priority\tPatient Name\n";
+        cout << "-----------------------------\n";
+        for (int i = 0; i < size; i++) {
+            cout << "   " << queue[i].priority << "\t\t" << queue[i].name << endl;
+        }
+        cout << "-----------------------------\n";
+    }
+};
+
+// Main function
+int main() {
+    PriorityQueue pq;
+    int choice;
+    string name;
+    int priority;
+
+    cout << "=== Hospital Appointment System ===\n";
+
+    while (true) {
+        cout << "\nMenu:\n";
+        cout << "1. Add Patient\n";
+        cout << "2. Serve Next Patient\n";
+        cout << "3. Display Waiting List\n";
+        cout << "4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter patient name: ";
+            cin >> name;
+            cout << "Enter priority (1 = Emergency, 2 = Serious, 3 = Normal): ";
+            cin >> priority;
+            pq.enqueue(name, priority);
+            break;
+
+        case 2:
+            pq.dequeue();
+            break;
+
+        case 3:
+            pq.display();
+            break;
+
+        case 4:
+            cout << "Exiting system. Stay healthy!\n";
+            return 0;
+
+        default:
+            cout << "Invalid choice! Try again.\n";
+        }
+    }
+}

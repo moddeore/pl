@@ -1,0 +1,133 @@
+#include <iostream>
+using namespace std;
+
+class Node {
+public:
+    int orderID;
+    Node* next;
+
+    Node(int id) {
+        orderID = id;
+        next = nullptr;
+    }
+};
+
+class CircularQueue {
+    Node* front;
+    Node* rear;
+    int count;
+    int maxSize;
+
+public:
+    CircularQueue(int m) {
+        front = rear = nullptr;
+        count = 0;
+        maxSize = m;
+    }
+
+    bool isFull() {
+        return count == maxSize;
+    }
+
+    bool isEmpty() {
+        return count == 0;
+    }
+
+    void placeOrder(int id) {
+        if (isFull()) {
+            cout << "Order limit reached! Cannot accept more orders.\n";
+            return;
+        }
+
+        Node* newNode = new Node(id);
+
+        if (isEmpty()) {
+            front = rear = newNode;
+            rear->next = front; // circular link
+        }
+        else {
+            rear->next = newNode;
+            rear = newNode;
+            rear->next = front;
+        }
+        count++;
+        cout << "Order " << id << " placed successfully.\n";
+    }
+
+    void deliverOrder() {
+        if (isEmpty()) {
+            cout << "No orders to deliver.\n";
+            return;
+        }
+
+        int id;
+        if (front == rear) {
+            id = front->orderID;
+            delete front;
+            front = rear = nullptr;
+        }
+        else {
+            Node* temp = front;
+            id = front->orderID;
+            front = front->next;
+            rear->next = front;
+            delete temp;
+        }
+        count--;
+        cout << "Order " << id << " delivered.\n";
+    }
+
+    void displayOrders() {
+        if (isEmpty()) {
+            cout << "No orders in the queue.\n";
+            return;
+        }
+
+        Node* temp = front;
+        cout << "Current orders in queue: ";
+        do {
+            cout << temp->orderID << " -> ";
+            temp = temp->next;
+        } while (temp != front);
+        cout << "FRONT\n";
+    }
+};
+
+int main() {
+    int M, choice, id;
+    cout << "Enter maximum number of pizza orders (M): ";
+    cin >> M;
+
+    CircularQueue q(M);
+
+    do {
+        cout << "\n===== Pizza Order System =====\n";
+        cout << "1. Place Order\n";
+        cout << "2. Deliver Order\n";
+        cout << "3. Display Orders\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter Order ID: ";
+                cin >> id;
+                q.placeOrder(id);
+                break;
+            case 2:
+                q.deliverOrder();
+                break;
+            case 3:
+                q.displayOrders();
+                break;
+            case 0:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid choice, try again.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}

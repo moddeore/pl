@@ -1,0 +1,81 @@
+#include <iostream>
+using namespace std;
+
+class Node {
+public:
+    int data;
+    Node* next;
+
+    Node(int val) {
+        data = val;
+        next = nullptr;
+    }
+};
+
+void insert(Node*& head, int val) {
+    Node* newNode = new Node(val);
+    if (!head) {
+        head = newNode;
+        return;
+    }
+    Node* temp = head;
+    while (temp->next) temp = temp->next;
+    temp->next = newNode;
+}
+
+void display(Node* head) {
+    while (head) {
+        cout << head->data << " -> ";
+        head = head->next;
+    }
+    cout << "NULL\n";
+}
+
+Node* findCommon(Node* A, Node* B) {
+    Node* C = nullptr; // new linked list for common elements
+
+    while (A) {
+        Node* temp = B;
+        while (temp) {
+            if (A->data == temp->data) {
+                insert(C, A->data);
+                break;
+            }
+            temp = temp->next;
+        }
+        A = A->next;
+    }
+    return C;
+}
+
+int main() {
+    Node *A = nullptr, *B = nullptr;
+    int n1, n2, val;
+
+    cout << "Enter number of elements in List A: ";
+    cin >> n1;
+    cout << "Enter elements of List A:\n";
+    for (int i = 0; i < n1; i++) {
+        cin >> val;
+        insert(A, val);
+    }
+
+    cout << "Enter number of elements in List B: ";
+    cin >> n2;
+    cout << "Enter elements of List B:\n";
+    for (int i = 0; i < n2; i++) {
+        cin >> val;
+        insert(B, val);
+    }
+
+    cout << "\nLinked List A: ";
+    display(A);
+    cout << "Linked List B: ";
+    display(B);
+
+    Node* C = findCommon(A, B);
+    cout << "\nCommon Elements (New List C): ";
+    display(C);
+
+    return 0;
+}

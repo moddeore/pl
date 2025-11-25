@@ -1,0 +1,136 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+const int MAX = 100;
+
+class Customer {
+private:
+    char name[50];
+    char email[50];
+    char address[100];
+    long long phone;
+    int customerID;
+
+public:
+    void setDetails() {
+        cin.ignore();
+        cout << "Enter Customer Name: ";
+        cin.getline(name, 50);
+        cout << "Enter Email ID: ";
+        cin.getline(email, 50);
+        cout << "Enter Address: ";
+        cin.getline(address, 100);
+        cout << "Enter Mobile Number: ";
+        cin >> phone;
+        cout << "Enter Customer ID: ";
+        cin >> customerID;
+        cin.ignore();
+    }
+
+    void updateDetails() {
+        cin.ignore();
+        cout << "Enter new details:\n";
+        cout << "Customer Name: ";
+        cin.getline(name, 50);
+        cout << "Email ID: ";
+        cin.getline(email, 50);
+        cout << "Address: ";
+        cin.getline(address, 100);
+        cout << "Mobile Number: ";
+        cin >> phone;
+    }
+
+    void display() const {
+        cout << "Name       : " << name << endl;
+        cout << "Email      : " << email << endl;
+        cout << "Address    : " << address << endl;
+        cout << "Mobile     : " << phone << endl;
+        cout << "CustomerID : " << customerID << endl;
+    }
+
+    int getCustomerID() const {
+        return customerID;
+    }
+};
+
+Customer records[MAX];
+int countRec = 0;
+
+void addRecord() {
+    if (countRec >= MAX) {
+        cout << "Record limit reached.\n";
+        return;
+    }
+    records[countRec].setDetails();
+    countRec++;
+    cout << "Record added successfully.\n";
+}
+
+void displayRecords() {
+    if (countRec == 0) {
+        cout << "No records available.\n";
+        return;
+    }
+    for (int i = 0; i < countRec; i++) {
+        cout << "\n--- Record " << i + 1 << " ---\n";
+        records[i].display();
+    }
+}
+
+void updateRecord() {
+    int id;
+    cout << "Enter Customer ID to update: ";
+    cin >> id;
+    for (int i = 0; i < countRec; i++) {
+        if (records[i].getCustomerID() == id) {
+            records[i].updateDetails();
+            cout << "Record updated.\n";
+            return;
+        }
+    }
+    cout << "ID not found.\n";
+}
+
+void deleteRecord() {
+    int id;
+    cout << "Enter Customer ID to delete: ";
+    cin >> id;
+
+    for (int i = 0; i < countRec; i++) {
+        if (records[i].getCustomerID() == id) {
+            for (int j = i; j < countRec - 1; j++) {
+                records[j] = records[j + 1];
+            }
+            countRec--;
+            cout << "Record deleted.\n";
+            return;
+        }
+    }
+    cout << "ID not found.\n";
+}
+
+int main() {
+    int choice;
+    do {
+        cout << "\n======= Customer Management System =======\n";
+        cout << "1. Add New Record\n";
+        cout << "2. Display All Records\n";
+        cout << "3. Update Record by Customer ID\n";
+        cout << "4. Delete Record by Customer ID\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: addRecord(); break;
+            case 2: displayRecords(); break;
+            case 3: updateRecord(); break;
+            case 4: deleteRecord(); break;
+            case 0: cout << "Exiting...\n"; break;
+            default: cout << "Invalid choice. Try again.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}

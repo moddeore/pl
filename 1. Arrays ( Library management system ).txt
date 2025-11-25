@@ -1,0 +1,132 @@
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+const int MAX = 100;
+
+class Book {
+private:
+    char title[50];
+    char author[50];
+    int bookID;
+    int year;
+    char publisher[50];
+
+public:
+    void setDetails() {
+        cin.ignore();
+        cout << "Enter Book Title: ";
+        cin.getline(title, 50);
+        cout << "Enter Author Name: ";
+        cin.getline(author, 50);
+        cout << "Enter Publisher: ";
+        cin.getline(publisher, 50);
+        cout << "Enter Publication Year: ";
+        cin >> year;
+        cout << "Enter Book ID: ";
+        cin >> bookID;
+        cin.ignore();
+    }
+
+    void updateDetails() {
+        cin.ignore();
+        cout << "Enter new details:\n";
+        cout << "Book Title: ";
+        cin.getline(title, 50);
+        cout << "Author Name: ";
+        cin.getline(author, 50);
+        cout << "Publisher: ";
+        cin.getline(publisher, 50);
+        cout << "Publication Year: ";
+        cin >> year;
+    }
+
+    void display() const {
+        cout << "Title      : " << title << endl;
+        cout << "Author     : " << author << endl;
+        cout << "Publisher  : " << publisher << endl;
+        cout << "Year       : " << year << endl;
+        cout << "Book ID    : " << bookID << endl;
+    }
+
+    int getBookID() const {
+        return bookID;
+    }
+};
+
+Book books[MAX];
+int countRec = 0;
+
+void addBook() {
+    if (countRec >= MAX) {
+        cout << "Storage full.\n";
+        return;
+    }
+    books[countRec].setDetails();
+    countRec++;
+}
+
+void displayBooks() {
+    if (countRec == 0) {
+        cout << "No records available.\n";
+        return;
+    }
+    for (int i = 0; i < countRec; i++) {
+        cout << "\n--- Book " << i + 1 << " ---\n";
+        books[i].display();
+    }
+}
+
+void updateBook() {
+    int id;
+    cout << "Enter Book ID to update: ";
+    cin >> id;
+    for (int i = 0; i < countRec; i++) {
+        if (books[i].getBookID() == id) {
+            books[i].updateDetails();
+            return;
+        }
+    }
+    cout << "ID not found.\n";
+}
+
+void deleteBook() {
+    int id;
+    cout << "Enter Book ID to delete: ";
+    cin >> id;
+    for (int i = 0; i < countRec; i++) {
+        if (books[i].getBookID() == id) {
+            for (int j = i; j < countRec - 1; j++) {
+                books[j] = books[j + 1];
+            }
+            countRec--;
+            return;
+        }
+    }
+    cout << "ID not found.\n";
+}
+
+int main() {
+    int choice;
+    do {
+        cout << "\n======= Library Management System =======\n";
+        cout << "1. Add New Book\n";
+        cout << "2. Display All Books\n";
+        cout << "3. Update Book by Book ID\n";
+        cout << "4. Delete Book by Book ID\n";
+        cout << "0. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: addBook(); break;
+            case 2: displayBooks(); break;
+            case 3: updateBook(); break;
+            case 4: deleteBook(); break;
+            case 0: cout << "Exiting...\n"; break;
+            default: cout << "Invalid choice.\n";
+        }
+    } while (choice != 0);
+
+    return 0;
+}

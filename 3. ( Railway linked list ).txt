@@ -1,0 +1,480 @@
+#include <iostream>
+using namespace std;
+
+class node {
+public:
+    int trainNo;
+    string trainName;
+    string sourcePlace;
+    string destinationPlace;
+    string departureTime;
+    string arrivalTime;
+    node* next;
+};
+
+class SLL {
+    node* head;
+
+public:
+    SLL() {
+        head = NULL;
+    }
+
+    void create();
+    void display();
+    void search();
+    void insert();
+    void update();
+    void del();
+    void sort();
+    void rev();
+};
+
+void SLL::create() {
+    node* temp = NULL;
+    node* p = NULL;
+    int c = 1;
+
+    while (c != 0) {
+        temp = new node;
+
+        cout << "Enter Train No.: ";
+        cin >> temp->trainNo;
+        cin.ignore();
+
+        cout << "Enter Train Name: ";
+        getline(cin, temp->trainName);
+
+        cout << "Enter Source Place: ";
+        getline(cin, temp->sourcePlace);
+
+        cout << "Enter Destination Place: ";
+        getline(cin, temp->destinationPlace);
+
+        cout << "Enter Departure Time: ";
+        getline(cin, temp->departureTime);
+
+        cout << "Enter Arrival Time: ";
+        getline(cin, temp->arrivalTime);
+
+        temp->next = NULL;
+
+        if (head == NULL) {
+            head = temp;
+            p = head;
+        } else {
+            p->next = temp;
+            p = temp;
+        }
+
+        cout << "Enter 0 to stop adding trains or any other number to continue: ";
+        cin >> c;
+        cin.ignore();
+    }
+}
+
+void SLL::display() {
+    node* p = head;
+    if (head == NULL) {
+        cout << "List is empty.\n";
+        return;
+    }
+
+    cout << "\nRailway Information List:\n";
+    while (p != NULL) {
+        cout << p->trainNo << " -> "
+             << p->trainName << " -> "
+             << p->sourcePlace << " -> "
+             << p->destinationPlace << " -> "
+             << p->departureTime << " -> "
+             << p->arrivalTime << " -> NULL\n";
+        p = p->next;
+    }
+}
+
+void SLL::search() {
+    if (head == NULL) {
+        cout << "List is empty.\n";
+        return;
+    }
+    int no;
+    cout << "Enter Train No. to search: ";
+    cin >> no;
+
+    node* p = head;
+    bool found = false;
+    while (p != NULL) {
+        if (p->trainNo == no) {
+            cout << "Train Found:\n"
+                 << p->trainNo << " -> "
+                 << p->trainName << " -> "
+                 << p->sourcePlace << " -> "
+                 << p->destinationPlace << " -> "
+                 << p->departureTime << " -> "
+                 << p->arrivalTime << " -> NULL\n";
+            found = true;
+            break;
+        }
+        p = p->next;
+    }
+    if (!found) {
+        cout << "Train No. " << no << " not found in list.\n";
+    }
+}
+
+void SLL::insert() {
+    int choice;
+    do {
+        cout << "\nInsert Menu:\n1. Beginning\n2. End\n3. After specific Train No.\n4. Exit insertion\nEnter choice: ";
+        cin >> choice;
+        cin.ignore();
+
+        node* temp = NULL;
+        node* p = NULL;
+
+        switch (choice) {
+            case 1: 
+                temp = new node;
+                cout << "Enter Train No.: ";
+                cin >> temp->trainNo;
+                cin.ignore();
+                cout << "Enter Train Name: ";
+                getline(cin, temp->trainName);
+                cout << "Enter Source Place: ";
+                getline(cin, temp->sourcePlace);
+                cout << "Enter Destination Place: ";
+                getline(cin, temp->destinationPlace);
+                cout << "Enter Departure Time: ";
+                getline(cin, temp->departureTime);
+                cout << "Enter Arrival Time: ";
+                getline(cin, temp->arrivalTime);
+
+                temp->next = head;
+                head = temp;
+                cout << "Inserted at beginning.\n";
+                break;
+
+            case 2: 
+                temp = new node;
+                cout << "Enter Train No.: ";
+                cin >> temp->trainNo;
+                cin.ignore();
+                cout << "Enter Train Name: ";
+                getline(cin, temp->trainName);
+                cout << "Enter Source Place: ";
+                getline(cin, temp->sourcePlace);
+                cout << "Enter Destination Place: ";
+                getline(cin, temp->destinationPlace);
+                cout << "Enter Departure Time: ";
+                getline(cin, temp->departureTime);
+                cout << "Enter Arrival Time: ";
+                getline(cin, temp->arrivalTime);
+
+                temp->next = NULL;
+                if (head == NULL) {
+                    head = temp;
+                } else {
+                    p = head;
+                    while (p->next != NULL)
+                        p = p->next;
+                    p->next = temp;
+                }
+                cout << "Inserted at end.\n";
+                break;
+
+            case 3: { 
+                int afterNo;
+                cout << "Enter Train No. after which to insert: ";
+                cin >> afterNo;
+                cin.ignore();
+
+                p = head;
+                bool found = false;
+                while (p != NULL) {
+                    if (p->trainNo == afterNo) {
+                        found = true;
+                        break;
+                    }
+                    p = p->next;
+                }
+
+                if (!found) {
+                    cout << "Train No. " << afterNo << " not found.\n";
+                    break;
+                }
+
+                temp = new node;
+                cout << "Enter Train No.: ";
+                cin >> temp->trainNo;
+                cin.ignore();
+                cout << "Enter Train Name: ";
+                getline(cin, temp->trainName);
+                cout << "Enter Source Place: ";
+                getline(cin, temp->sourcePlace);
+                cout << "Enter Destination Place: ";
+                getline(cin, temp->destinationPlace);
+                cout << "Enter Departure Time: ";
+                getline(cin, temp->departureTime);
+                cout << "Enter Arrival Time: ";
+                getline(cin, temp->arrivalTime);
+
+                temp->next = p->next;
+                p->next = temp;
+                cout << "Inserted after Train No. " << afterNo << ".\n";
+                break;
+            }
+
+            case 4:
+                cout << "Exiting insertion menu.\n";
+                break;
+
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+
+    } while (choice != 4);
+}
+
+void SLL::update() {
+    if (head == NULL) {
+        cout << "List is empty.\n";
+        return;
+    }
+
+    int no;
+    cout << "Enter Train No. to update: ";
+    cin >> no;
+    cin.ignore();
+
+    node* p = head;
+    bool found = false;
+    while (p != NULL) {
+        if (p->trainNo == no) {
+            found = true;
+            break;
+        }
+        p = p->next;
+    }
+
+    if (!found) {
+        cout << "Train No. " << no << " not found.\n";
+        return;
+    }
+
+    int choice;
+    do {
+        cout << "\nUpdate Menu:\n1. Train No.\n2. Train Name\n3. Source Place\n4. Destination Place\n5. Departure Time\n6. Arrival Time\n7. Exit Update\nEnter choice: ";
+        cin >> choice;
+        cin.ignore();
+
+        switch (choice) {
+            case 1:
+                cout << "Enter new Train No.: ";
+                cin >> p->trainNo;
+                cin.ignore();
+                break;
+            case 2:
+                cout << "Enter new Train Name: ";
+                getline(cin, p->trainName);
+                break;
+            case 3:
+                cout << "Enter new Source Place: ";
+                getline(cin, p->sourcePlace);
+                break;
+            case 4:
+                cout << "Enter new Destination Place: ";
+                getline(cin, p->destinationPlace);
+                break;
+            case 5:
+                cout << "Enter new Departure Time: ";
+                getline(cin, p->departureTime);
+                break;
+            case 6:
+                cout << "Enter new Arrival Time: ";
+                getline(cin, p->arrivalTime);
+                break;
+            case 7:
+                cout << "Exiting update menu.\n";
+                break;
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 7);
+}
+
+void SLL::del() {
+    if (head == NULL) {
+        cout << "List is empty.\n";
+        return;
+    }
+
+    int choice;
+    do {
+        cout << "\nDelete Menu:\n1. First Node\n2. Last Node\n3. Specific Train No.\n4. Exit Deletion\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1: { 
+                node* temp = head;
+                head = head->next;
+                delete temp;
+                cout << "First train deleted.\n";
+                break;
+            }
+            case 2: { 
+                if (head->next == NULL) {
+                    delete head;
+                    head = NULL;
+                    cout << "Last train deleted, list is empty now.\n";
+                } else {
+                    node* p = head;
+                    while (p->next->next != NULL) {
+                        p = p->next;
+                    }
+                    delete p->next;
+                    p->next = NULL;
+                    cout << "Last train deleted.\n";
+                }
+                break;
+            }
+            case 3: { 
+                int no;
+                cout << "Enter Train No. to delete: ";
+                cin >> no;
+
+                if (head->trainNo == no) {
+                    node* temp = head;
+                    head = head->next;
+                    delete temp;
+                    cout << "Train No. " << no << " deleted.\n";
+                    break;
+                }
+
+                node* p = head;
+                node* prev = NULL;
+                bool found = false;
+                while (p != NULL) {
+                    if (p->trainNo == no) {
+                        found = true;
+                        break;
+                    }
+                    prev = p;
+                    p = p->next;
+                }
+
+                if (!found) {
+                    cout << "Train No. " << no << " not found.\n";
+                } else {
+                    prev->next = p->next;
+                    delete p;
+                    cout << "Train No. " << no << " deleted.\n";
+                }
+                break;
+            }
+            case 4:
+                cout << "Exiting deletion menu.\n";
+                break;
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 4);
+}
+
+void SLL::sort() {
+    if (head == NULL || head->next == NULL) {
+        cout << "List is empty or has only one train.\n";
+        return;
+    }
+
+    bool swapped;
+    do {
+        swapped = false;
+        node* p = head;
+        while (p->next != NULL) {
+            if (p->trainNo > p->next->trainNo) {
+               
+                swap(p->trainNo, p->next->trainNo);
+                swap(p->trainName, p->next->trainName);
+                swap(p->sourcePlace, p->next->sourcePlace);
+                swap(p->destinationPlace, p->next->destinationPlace);
+                swap(p->departureTime, p->next->departureTime);
+                swap(p->arrivalTime, p->next->arrivalTime);
+                swapped = true;
+            }
+            p = p->next;
+        }
+    } while (swapped);
+
+    cout << "List sorted by Train No.\n";
+}
+
+void SLL::rev() {
+    node* prev = NULL;
+    node* current = head;
+    node* next = NULL;
+
+    while (current != NULL) {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+
+    head = prev;
+    cout << "List reversed.\n";
+}
+
+int main() {
+    SLL railwayList;
+    int choice;
+
+    do {
+        cout << "\n----- Railway Information Management -----\n";
+        cout << "1. Create Train List\n";
+        cout << "2. Display Trains\n";
+        cout << "3. Search Train by Train No.\n";
+        cout << "4. Insert Train\n";
+        cout << "5. Update Train\n";
+        cout << "6. Delete Train\n";
+        cout << "7. Sort Trains by Train No.\n";
+        cout << "8. Reverse Train List\n";
+        cout << "9. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cin.ignore();
+
+        switch (choice) {
+            case 1:
+                railwayList.create();
+                break;
+            case 2:
+                railwayList.display();
+                break;
+            case 3:
+                railwayList.search();
+                break;
+            case 4:
+                railwayList.insert();
+                break;
+            case 5:
+                railwayList.update();
+                break;
+            case 6:
+                railwayList.del();
+                break;
+            case 7:
+                railwayList.sort();
+                break;
+            case 8:
+                railwayList.rev();
+                break;
+            case 9:
+                cout << "Exiting program.\n";
+                break;
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+    } while (choice != 9);
+
+    return 0;
+}
